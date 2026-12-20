@@ -105,6 +105,10 @@ async function handle(request, env) {
     if (request.method === "PUT") {
       const bytes = await request.arrayBuffer();
       if (!bytes.byteLength) return json({ error: "Empty uploads are not supported" }, 400);
+      // Telegram Bot API getFile downloads are limited to 20 MB for hosted bots.
+      if (bytes.byteLength > 20 * 1024 * 1024) {
+        return json({ error: "File exceeds the current 20 MiB download-safe limit for Telegram hosted Bot API storage." }, 413);
+      }
       const fileName = key.split("/").pop() || "object";
       const contentType = request.headers.get("content-type") || "application/octet-stream";
       const form = new FormData();
